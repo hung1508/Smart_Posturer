@@ -14,6 +14,7 @@ SimpleKalmanFilter gY_kalman(5, 5, 0.005);
 SimpleKalmanFilter gZ_kalman(5, 5, 0.005);          
                                                  
                                                     
+SimpleKalmanFilter aX_kalman(0.01, 0.01, 0.005);
 SimpleKalmanFilter aY_kalman(0.01, 0.01, 0.005);
 SimpleKalmanFilter aZ_kalman(0.01, 0.01, 0.005);
 
@@ -204,7 +205,6 @@ void loop() {
 
 
   
-  
   gX = gX_kalman.updateEstimate(gX);
   gY = gY_kalman.updateEstimate(gY);
   gZ = gZ_kalman.updateEstimate(gZ);
@@ -253,7 +253,6 @@ void loop() {
   */
   
 
-  
   // Tính toán góc nghiêng từ dữ liệu cảm biến
   float pitchAngle = calculatePitchAngle(aX, aY, aZ);  // Góc cúi/ngửa
   float rollAngle = calculateRollAngle(aY, aZ);        // Góc nghiêng trái/phải
@@ -261,36 +260,30 @@ void loop() {
   // Kiểm tra các tư thế không đúng
   bool isBadPostureNow = false;
   
-  // 1. Kiểm tra cúi người
   if (checkForwardBend(pitchAngle)) {
     isBadPostureNow = true;
-  }
-  
-  // 2. Kiểm tra nghiêng cổ sang trái/phải
+  } 
+
   if (checkSideTilt(rollAngle)) {
     isBadPostureNow = true;
   }
   
-  // 3. Kiểm tra xoay cổ quá mức
   if (checkNeckRotation(gX, gY, gZ)) {
     isBadPostureNow = true;
   }
   
-  // Xử lý trạng thái tư thế
+
   unsigned long currentTime = millis();
   
   if (isBadPostureNow) {
-    // Nếu đang ở tư thế xấu
+    // đang ở tư thế xấu
     if (!inBadPosture) {
-      // Mới bắt đầu tư thế xấu
+      // bắt đầu tư thế xấu
       inBadPosture = true;
       badPostureStartTime = currentTime;
     } else {
-      // Đã ở tư thế xấu một thời gian
       if (currentTime - badPostureStartTime >= BAD_POSTURE_TIME) {
-        // Đã vượt quá thời gian cho phép -> Cảnh báo
         triggerPostureWarning();
-        // Reset timer để không cảnh báo liên tục
         badPostureStartTime = currentTime;
       }
     }
@@ -301,7 +294,7 @@ void loop() {
     }
   }
   
-  // 4. Kiểm tra thời gian nghỉ ngơi
+
   checkRestReminder();
   
   
@@ -315,5 +308,5 @@ void loop() {
   Serial.print(gY);
   Serial.print(" | gZ: ");
   Serial.println(gZ);
-  
+}
   
